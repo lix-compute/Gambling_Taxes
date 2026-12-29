@@ -35,6 +35,7 @@ def import_trades(df, file_bytes, file_name):
         connection.execute("""
             CREATE TABLE IF NOT EXISTS trades (
                 id INTEGER PRIMARY KEY,
+                user_id TEXT NOT NULL,
                 market_ticker TEXT NOT NULL,
                 side TEXT NOT NULL,
                 quantity_fp TEXT NOT NULL,
@@ -103,6 +104,23 @@ def import_trades(df, file_bytes, file_name):
         connection.rollback()
         raise
 
+    finally:
+        connection.close()
+
+def load_saved_trades(user_id):
+    connection = sqlite3.connect("gambling.db")
+
+    try:
+        return pd.read_sql_query(
+            """
+            SELECT *
+            FROM trades
+            WHERE user_id = ?
+            ORDER BY close_timestamp, id
+            """,
+            connection,
+            params=(user_id,)
+        )
     finally:
         connection.close()
 
